@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill %}
+{% block title %}Overview · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p class="muted">{{ active.data.full_name }} · {{ residence_label(active.data) }} · requests cite {{ regulation.short }}</p>
+  </div>
+  {% if eligible %}<a class="btn primary" href="/campaign">Contact {{ 'more ' if latest_count }}brokers</a>{% endif %}
+</header>
+
+{% if not smtp_ready and not demo %}
+<div class="callout tone-warn">
+  <strong>No mailbox connected.</strong> Requests will not go out on their own. <a href="/settings#mail">Connect your mailbox</a> to send and track automatically, or send each email yourself from the <a href="/outbox">Outbox</a>.
+</div>
+{% endif %}
+
+{% if latest_count == 0 %}
+<div class="card empty">
+  <h2>No requests yet</h2>
+  <p>{{ eligible }} brokers are ready to contact. You will see every email before it is sent.</p>
+  <a class="btn primary" href="/campaign">Choose brokers</a>
+</div>
+{% else %}
+
+<section class="stats" aria-label="Summary">
+  <div class="stat"><span class="stat-n">{{ contacted }}</span><span class="stat-l">Brokers contacted</span><span class="stat-s">{% if unsent %}{{ unsent }} more not sent yet{% else %}of {{ latest_count }} chosen{% endif %}</span></div>
+  <div class="stat"><span class="stat-n tone-good-text">{{ resolved }}</span><span class="stat-l">Resolved</span><span class="stat-s">{{ by_status[S.COMPLETED] }} deleted · {{ by_status[S.NO_DATA] }} held nothing</span></div>
+  <div class="stat"><span class="stat-n">{{ waiting }}</span><span class="stat-l">Awaiting reply</span><span class="stat-s">{% if next_due %}Next deadline {{ next_due | date }}{% else %}No deadlines running{% endif %}</span></div>
+  <div class="stat"><span class="stat-n{% if attention_total %} tone-warn-text{% endif %}">{{ attention_total }}</span><span class="stat-l">Need you</span><span class="stat-s">{% if counts.outbox %}{{ counts.outbox }} email{{ 's' if counts.outbox != 1 }} to approve{% else %}Nothing to approve{% endif %}</span></div>
+</section>
+
+{% if total %}
+<section class="card">
+  <h2 class="visually-hidden">Progress</h2>
+  <svg class="bar" viewBox="0 0 1000 12" preserveAspectRatio="none" role="img" aria-label="{% for tone, label, n in segments %}{{ label }}: {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}">
+    {% set ns = namespace(x=0) %}
+    {% for tone, label, n in segments %}{% if n %}
+    {% set w = n * 1000 / total %}
+    <rect class="seg-{{ tone }}" x="{{ '%.1f' | format(ns.x) }}" y="0" width="{{ '%.1f' | format([w - 3, 1] | max) }}" height="12" rx="2"></rect>
+    {% set ns.x = ns.x + w %}
+    {% endif %}{% endfor %}
+  </svg>
+  <ul class="legend">
+    {% for tone, label, n in segments %}<li><span class="dot seg-{{ tone }}"></span>{{ label }} <strong>{{ n }}</strong></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><h2>Needs you</h2>{% if attention_total > attention | length %}<a href="/requests?show=attention">All {{ attention_total }}</a>{% endif %}</div>
+    {% if counts.outbox %}
+    <a class="row-link" href="/outbox"><span><strong>{{ counts.outbox }} email{{ 's' if counts.outbox != 1 }}</strong> waiting for your approval</span><span class="pill tone-info">Review</span></a>
+    {% endif %}
+    {% for r in attention %}
+    <a class="row-link" href="/requests/{{ r.id }}">
+      <span><strong>{{ r.broker.name }}</strong><br><span class="muted small">{% if r.needs_review and r.status not in S.NEEDS_USER %}Check that we read their reply correctly{% elif r.status == S.ACTION_REQUIRED %}They asked you for something{% elif r.status == S.REJECTED %}They refused; you can escalate{% elif r.status == S.BOUNCED %}Their address did not accept mail{% else %}No answer after reminders; you can escalate{% endif %}</span></span>
+      {{ pill(r.status) }}
+    </a>
+    {% endfor %}
+    {% if not attention and not counts.outbox %}<p class="muted">Nothing right now. Brokers have up to {{ regulation.deadline_days }} days to answer.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Recent activity</h2><a href="/requests">All requests</a></div>
+    <ul class="feed">
+      {% for e in events %}
+      <li><a href="/requests/{{ e.request_id }}">{{ e.request.broker.name }}</a><span>{{ e.detail }}</span><time class="muted small">{{ e.at | rel }}</time></li>
+      {% else %}
+      <li class="muted">Nothing has happened yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="cols three">
+  <section class="card">
+    <h2>Sending</h2>
+    {% if queued %}
+    <p><strong>{{ queued }}</strong> approved email{{ 's' if queued != 1 }} waiting to go out, at most {{ policy.daily_limit }} a day{% if queued > policy.daily_limit %} (about {{ (queued / policy.daily_limit) | round(0, 'ceil') | int }} days){% endif %}.</p>
+    {% else %}
+    <p class="muted">Nothing is waiting to be sent.</p>
+    {% endif %}
+    <a href="/outbox">Open outbox</a>
+  </section>
+  <section class="card">
+    <h2>More brokers</h2>
+    {% if eligible %}<p><strong>{{ eligible }}</strong> brokers have not been contacted yet.</p><a href="/campaign">Contact more</a>
+    {% else %}<p class="muted">Every enabled broker has been contacted.</p><a href="/brokers">Browse brokers</a>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Checklist</h2>
+    {% if tasks_open %}<p><strong>{{ tasks_open }}</strong> of {{ tasks_total }} steps that email cannot do are still open.</p>
+    {% else %}<p class="muted">All {{ tasks_total }} steps are done.</p>{% endif %}
+    <a href="/checklist">Open checklist</a>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+To the privacy team at {{ broker_name }},
+
+{{ reg.basis }}{% if in_ca_registry %} I am contacting you because {{ broker_name }} is registered as a data broker with the California Privacy Protection Agency.{% endif %}
+
+I ask that you:
+
+{% for item in reg.requests -%}
+{{ loop.index }}. {{ item }}
+{% endfor %}
+{{ reg.deadline_text }} {{ reg.escalation_text }}
+
+These details are provided only so that you can locate my records and carry out this request. Please do not use them for any other purpose, and do not add them to your databases:
+
+{% for label, value in identity -%}
+{{ label }}: {{ value }}
+{% endfor %}
+If you believe you need more information to verify my identity, please tell me exactly what you need and why. Please do not ask for more than is necessary.
+{% if agent_name %}
+This request is sent with my authorisation by {{ agent_name }}, who is acting as my authorised agent and manages this mailbox for me. Written proof of that authorisation is available on request.
+{% endif %}
+Please quote reference {{ ref }} in your reply.
+
+Yours faithfully,
+{{ full_name }}

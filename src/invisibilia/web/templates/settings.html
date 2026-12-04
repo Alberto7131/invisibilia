@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Settings · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Settings</h1></div></header>
+
+<div class="stack-lg form-narrow">
+<section class="card" id="mail">
+  <h2>Your mailbox</h2>
+  <p class="muted">Requests are sent from your own email address, so brokers answer you directly and nobody sits in between. Most providers need an <strong>app password</strong> here, not your normal password. The password is stored encrypted on this machine.</p>
+  <form method="post" action="/settings/mail" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field-row">
+      <label class="field"><span>Your name</span><input name="from_name" value="{{ mail.from_name }}" autocomplete="off"></label>
+      <label class="field"><span>Your email address</span><input type="email" name="from_email" value="{{ mail.from_email }}" autocomplete="off"></label>
+    </div>
+
+    <h3>Sending (SMTP)</h3>
+    <div class="field-row three">
+      <label class="field"><span>Outgoing server</span><input name="smtp_host" value="{{ mail.smtp_host }}" placeholder="smtp.example.com" autocomplete="off"></label>
+      <label class="field"><span>Port</span><input name="smtp_port" value="{{ mail.smtp_port }}" inputmode="numeric"></label>
+      <label class="field"><span>Security</span>
+        <select name="smtp_security">
+          <option value="starttls"{% if mail.smtp_security == 'starttls' %} selected{% endif %}>STARTTLS (port 587)</option>
+          <option value="ssl"{% if mail.smtp_security == 'ssl' %} selected{% endif %}>SSL/TLS (port 465)</option>
+          <option value="none"{% if mail.smtp_security == 'none' %} selected{% endif %}>None (local relay only)</option>
+        </select></label>
+    </div>
+    <div class="field-row">
+      <label class="field"><span>Username</span><input name="smtp_username" value="{{ mail.smtp_username }}" autocomplete="off"></label>
+      <label class="field"><span>Password</span><input type="password" name="smtp_password" autocomplete="new-password" placeholder="{{ 'Saved. Leave empty to keep it' if mail.smtp_password else '' }}"></label>
+    </div>
+
+    <h3>Reading replies (IMAP)</h3>
+    <label class="choice"><input type="checkbox" name="imap_enabled" value="1"{% if mail.imap_enabled %} checked{% endif %}><span><strong>Read broker replies from my inbox</strong><br><small>Read-only: nothing is marked as read, moved or deleted. Only replies to your requests are stored; all other mail is ignored. Without this, you can still paste replies in by hand.</small></span></label>
+    <div class="field-row three">
+      <label class="field"><span>Incoming server</span><input name="imap_host" value="{{ mail.imap_host }}" placeholder="imap.example.com" autocomplete="off"></label>
+      <label class="field"><span>Port</span><input name="imap_port" value="{{ mail.imap_port }}" inputmode="numeric"></label>
+      <label class="field"><span>Folder</span><input name="imap_folder" value="{{ mail.imap_folder }}"></label>
+    </div>
+    <div class="field-row">
+      <label class="field"><span>Username</span><input name="imap_username" value="{{ mail.imap_username }}" autocomplete="off"></label>
+      <label class="field"><span>Password</span><input type="password" name="imap_password" autocomplete="new-password" placeholder="{{ 'Saved. Leave empty to keep it' if mail.imap_password else '' }}"></label>
+    </div>
+    <div class="button-row">
+      <button class="btn primary" type="submit" name="action" value="save">Save</button>
+      <button class="btn" type="submit" name="action" value="test">Save and test connection</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" id="rules">
+  <h2>Sending rules</h2>
+  <form method="post" action="/settings/policy" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="choice"><input type="radio" name="approval" value="review"{% if policy.approval == 'review' %} checked{% endif %}><span><strong>Ask me before sending</strong><br><small>Every request and reminder waits in the Outbox until you approve it.</small></span></label>
+    <label class="choice"><input type="radio" name="approval" value="auto"{% if policy.approval == 'auto' %} checked{% endif %}><span><strong>Send without asking</strong><br><small>Requests, reminders and repeat requests go out on their own. Choose this once you trust the letters.</small></span></label>
+    <div class="field-row">
+      <label class="field"><span>Most emails per day</span><input type="number" name="daily_limit" value="{{ policy.daily_limit }}" min="1" max="500">
+        <small>Keeps your address from looking like a spammer. 40 is safe for most providers.</small></label>
+      <label class="field"><span>Seconds between emails</span><input type="number" name="min_interval_seconds" value="{{ policy.min_interval_seconds }}" min="0" max="3600"></label>
+    </div>
+    <div class="field-row">
+      <label class="field"><span>Reminders before giving up</span><input type="number" name="max_follow_ups" value="{{ policy.max_follow_ups }}" min="0" max="4">
+        <small>Sent when a broker misses its legal deadline.</small></label>
+      <label class="field"><span>Days to wait after each reminder</span><input type="number" name="follow_up_grace_days" value="{{ policy.follow_up_grace_days }}" min="3" max="90"></label>
+    </div>
+    <label class="choice"><input type="checkbox" name="recurrence_enabled" value="1"{% if policy.recurrence_enabled %} checked{% endif %}><span><strong>Ask again periodically</strong><br><small>Brokers buy fresh data all the time. A resolved request is repeated after the number of days below.</small></span></label>
+    <label class="field narrow"><span>Repeat after (days)</span><input type="number" name="recurrence_days" value="{{ policy.recurrence_days }}" min="30" max="730"></label>
+    <div><button class="btn primary" type="submit">Save rules</button></div>
+  </form>
+</section>
+
+<section class="card" id="brokers">
+  <h2>Broker list</h2>
+  <p>{% if registry.title %}Using the <strong>{{ registry.title }}</strong>, {{ registry.edition }} edition, retrieved {{ registry.retrieved }}.{% endif %} California publishes a new registry each year and corrects it in between.</p>
+  <p class="muted small">To update: download “Registration Information” (a CSV file) from <a href="https://cppa.ca.gov/data_broker_registry/" rel="noopener noreferrer" target="_blank">cppa.ca.gov/data_broker_registry</a> and upload it here. Your own notes, switched-off brokers and replacement addresses are kept.</p>
+  <form method="post" action="/settings/registry" enctype="multipart/form-data" class="button-row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="file" accept=".csv,text/csv" required aria-label="Registry CSV file">
+    <button class="btn" type="submit">Update list</button>
+  </form>
+</section>
+
+<section class="card" id="account">
+  <h2>Password</h2>
+  <form method="post" action="/settings/password" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>
+    <div class="field-row">
+      <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+      <label class="field"><span>New password again</span><input type="password" name="confirm" autocomplete="new-password" minlength="10" required></label>
+    </div>
+    <div><button class="btn" type="submit">Change password</button></div>
+  </form>
+</section>
+
+<section class="card" id="data">
+  <h2>Your data</h2>
+  <p>Download everything this dashboard holds: profiles, requests, and every email sent and received, as one JSON file. The file is <strong>not encrypted</strong>; keep it somewhere safe.</p>
+  <p><a class="btn" href="/settings/export">Download export</a></p>
+</section>
+
+<section class="card danger-zone" id="erase">
+  <h2>Delete everything</h2>
+  <p>Removes all profiles, requests, stored emails, companies you added, and your mail settings from this machine. The broker list and your password stay. This cannot be undone.</p>
+  <form method="post" action="/settings/erase" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><span>Type <strong>delete everything</strong> to confirm</span><input name="confirm" autocomplete="off" required></label>
+    <div><button class="btn danger" type="submit">Delete everything</button></div>
+  </form>
+</section>
+
+<p class="muted small">Invisibilia {{ version }} · open source under the MIT licence · not legal advice</p>
+</div>
+{% endblock %}

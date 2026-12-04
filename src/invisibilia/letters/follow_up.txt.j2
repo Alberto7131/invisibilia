@@ -1,0 +1,20 @@
+To the privacy team at {{ broker_name }},
+
+On {{ sent_on }} I sent you a request to delete my personal information and to stop selling or sharing it (reference {{ ref }}). {% if reg.binding %}The time the law gives you to respond has passed{% else %}{{ days_elapsed }} days have passed{% endif %} and I have not received a substantive answer.
+
+{% if follow_up_number > 1 %}This is my {{ ordinal }} reminder. {% endif %}Please carry out the request and confirm in writing within {{ grace_days }} days. If you hold no personal data about me, please confirm that instead.
+
+{{ reg.escalation_text }}
+
+For your convenience, the details needed to locate my records are repeated below. Please use them only for this request:
+
+{% for label, value in identity -%}
+{{ label }}: {{ value }}
+{% endfor %}
+{% if agent_name %}
+This request is sent with my authorisation by {{ agent_name }}, who is acting as my authorised agent and manages this mailbox for me.
+{% endif %}
+Please quote reference {{ ref }} in your reply.
+
+Yours faithfully,
+{{ full_name }}

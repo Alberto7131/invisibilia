@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill %}
+{% block title %}{{ broker.name }} · Invisibilia{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/requests">Requests</a> / {{ item.ref }}</p>
+<header class="page-head"><div>
+  <h1>{{ broker.name }}</h1>
+  <p class="muted">For {{ item.profile.data.full_name }} · {{ regulation.short }}{% if item.cycle > 1 %} · round {{ item.cycle }}{% endif %}</p>
+</div>
+<div>{{ pill(item.status) }}</div></header>
+
+{% set rights = broker.rights_urls %}
+<div class="cols wide-left">
+<div class="stack-lg">
+
+  {% if item.needs_review and item.status != S.CANCELLED %}
+  <div class="callout tone-warn">
+    <strong>Please check this one.</strong> We were not sure what the latest reply means. Read it below; if “{{ status_label(item.status) }}” is right, confirm it, otherwise set the correct status on the right.
+    <form method="post" action="/requests/{{ item.id }}/status" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="reviewed"><button class="btn" type="submit">The status is right</button></form>
+  </div>
+  {% endif %}
+
+  {% if item.status == S.ACTION_REQUIRED %}
+  <div class="callout tone-warn">
+    <strong>The broker asked you for something.</strong> Read their reply below. If they want more details, reply from your own mailbox with only what is needed. If they point you to a form, use {% if rights %}<a href="{{ rights[0] }}" rel="noopener noreferrer" target="_blank">their privacy page</a>{% else %}their website{% endif %}. When that is done, set the status to “Acknowledged” to keep waiting, or “Removal confirmed” once they confirm.
+  </div>
+  {% elif item.status == S.BOUNCED %}
+  <div class="callout tone-bad">
+    <strong>The address did not accept mail.</strong> {{ item.recipient }} may be out of date. Look for a current privacy contact on {% if rights %}<a href="{{ rights[0] }}" rel="noopener noreferrer" target="_blank">the broker’s privacy page</a>{% else %}the broker’s website{% endif %}, save it on the <a href="/brokers/{{ broker.id }}">broker’s page</a>, then start again.
+  </div>
+  {% elif item.status in (S.OVERDUE, S.REJECTED) %}
+  <div class="callout tone-warn">
+    <strong>{% if item.status == S.OVERDUE %}No answer after the deadline and {{ item.follow_ups }} reminder{{ 's' if item.follow_ups != 1 }}.{% else %}The broker refused.{% endif %}</strong>
+    You can complain to {{ regulation.authority }}. A draft is ready below; send it through the authority’s own complaint form or address, and attach the correspondence from this page.
+  </div>
+  <section class="card">
+    <div class="card-head"><h2>Complaint draft</h2><button class="btn quiet" type="button" data-copy="#complaint">Copy text</button></div>
+    <textarea id="complaint" class="letter" rows="14" readonly>{{ complaint }}</textarea>
+  </section>
+  {% endif %}
+
+  {% if pending %}
+  <section class="card">
+    <h2>Waiting to be sent</h2>
+    {% for m in pending %}
+    <div class="pending">
+      <p class="mono-head">{{ m.subject }}</p>
+      <p class="muted small">To {{ m.to_addr }} · {{ 'reminder' if m.kind == 'follow_up' else 'first request' }} ·
+        {% if m.state == 'draft' %}waiting for your approval{% elif m.state == 'queued' %}approved, in the queue{% else %}failed: {{ m.error }}{% endif %}</p>
+      <details class="peek"><summary>Read the email</summary><pre class="letter">{{ m.body }}</pre></details>
+      <div class="button-row">
+        {% if m.state == 'draft' %}
+        <form method="post" action="/messages/{{ m.id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/requests/{{ item.id }}"><button class="btn primary" type="submit">Approve</button></form>
+        {% elif m.state == 'failed' %}
+        <form method="post" action="/messages/{{ m.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/requests/{{ item.id }}"><button class="btn primary" type="submit">Try again</button></form>
+        {% endif %}
+        <a class="btn" href="{{ mailto(m) }}">Open in mail app</a>
+        <form method="post" action="/messages/{{ m.id }}/mark-sent"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/requests/{{ item.id }}"><button class="btn" type="submit">I sent it myself</button></form>
+        <form method="post" action="/messages/{{ m.id }}/discard"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/requests/{{ item.id }}"><button class="btn quiet danger" type="submit">Discard</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>Correspondence</h2>
+    {% set shown = item.messages | selectattr('state', 'in', ['sent', 'received']) | list %}
+    {% for m in shown %}
+    <details class="mail {{ 'mail-in' if m.direction == 'in' else 'mail-out' }}"{% if loop.last %} open{% endif %}>
+      <summary>
+        <span class="mail-who">{{ 'From ' ~ (m.from_addr or 'broker') if m.direction == 'in' else 'You → ' ~ m.to_addr }}</span>
+        <span class="mail-subject">{{ m.subject }}</span>
+        <time class="muted small">{{ m.sent_at | datetime }}</time>
+      </summary>
+      {% if m.direction == 'in' and m.classification %}<p class="muted small">Read as: <strong>{{ reply_label(m.classification) }}</strong></p>{% endif %}
+      <pre class="letter">{{ m.body }}</pre>
+    </details>
+    {% else %}
+    <p class="muted">Nothing has been sent or received yet.</p>
+    {% endfor %}
+  </section>
+
+  {% if item.sent_at and item.status != S.CANCELLED %}
+  <section class="card">
+    <h2>Got a reply somewhere else?</h2>
+    <p class="muted small">If the broker answered by post, by phone, or in a mailbox Invisibilia does not read, paste what they said. It is filed here and the status is updated.</p>
+    <form method="post" action="/requests/{{ item.id }}/reply" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field"><span>Their reply</span><textarea name="body" rows="5" required></textarea></label>
+      <div><button class="btn" type="submit">File reply</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+
+<aside class="stack-lg">
+  <section class="card">
+    <h2>Details</h2>
+    <dl class="facts">
+      <dt>Reference</dt><dd class="mono">{{ item.ref }}</dd>
+      <dt>Sent to</dt><dd>{{ item.recipient }}</dd>
+      <dt>Sent</dt><dd>{{ item.sent_at | date }}</dd>
+      <dt>Reply due</dt><dd>{% if item.due_at and item.status in S.WAITING %}{{ item.due_at | date }}{% set d = days_left(item.due_at, now) %} <span class="muted">({% if d >= 0 %}{{ d }} day{{ 's' if d != 1 }} left{% else %}overdue{% endif %})</span>{% else %}-{% endif %}</dd>
+      <dt>Reminders sent</dt><dd>{{ item.follow_ups }}</dd>
+      {% if item.completed_at %}<dt>Resolved</dt><dd>{{ item.completed_at | date }}</dd>{% endif %}
+      <dt>Law relied on</dt><dd>{{ regulation.name }}</dd>
+    </dl>
+  </section>
+
+  {% if item.status != S.CANCELLED %}
+  <section class="card">
+    <h2>Set status</h2>
+    <form method="post" action="/requests/{{ item.id }}/status" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field"><span>What happened?</span>
+        <select name="status">
+          <option value="{{ S.COMPLETED }}">They confirmed deletion</option>
+          <option value="{{ S.NO_DATA }}">They hold no data on me</option>
+          <option value="{{ S.ACKNOWLEDGED }}">They acknowledged; still waiting</option>
+          <option value="{{ S.ACTION_REQUIRED }}">They need something from me</option>
+          <option value="{{ S.REJECTED }}">They refused</option>
+          <option value="{{ S.CANCELLED }}">Cancel this request</option>
+        </select>
+      </label>
+      <div><button class="btn" type="submit">Update</button></div>
+    </form>
+    <div class="button-row">
+      {% if item.sent_at and item.status in (S.SENT, S.ACKNOWLEDGED, S.OVERDUE) and not pending %}
+      <form method="post" action="/requests/{{ item.id }}/remind"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn quiet" type="submit">Write a reminder now</button></form>
+      {% endif %}
+      {% if item.status not in (S.DRAFT, S.QUEUED) %}
+      <form method="post" action="/requests/{{ item.id }}/again"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn quiet" type="submit">Start a new request</button></form>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <div class="card-head"><h2>Broker</h2><a href="/brokers/{{ broker.id }}">Details</a></div>
+    <dl class="facts">
+      {% if broker.website %}<dt>Website</dt><dd><a href="{{ broker.website }}" rel="noopener noreferrer" target="_blank">{{ broker.website | replace('https://', '') | replace('http://', '') | truncate(34, true) }}</a></dd>{% endif %}
+      {% if rights %}<dt>Privacy page</dt><dd>{% for u in rights[:3] %}<a href="{{ u }}" rel="noopener noreferrer" target="_blank">{{ u | replace('https://', '') | replace('http://', '') | truncate(34, true) }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>History</h2>
+    <ul class="timeline">
+      {% for e in item.events | reverse %}
+      <li><time class="muted small">{{ e.at | datetime }}</time><span>{{ e.detail }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if history %}
+    <p class="muted small">Earlier rounds: {% for h in history %}<a href="/requests/{{ h.id }}">round {{ h.cycle }} ({{ status_label(h.status) | lower }})</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+  </section>
+</aside>
+</div>
+{% endblock %}

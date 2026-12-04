@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill %}
+{% block title %}{{ broker.name }} · Invisibilia{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/brokers">Brokers</a> / {{ broker.name }}</p>
+<header class="page-head"><div>
+  <h1>{{ broker.name }}</h1>
+  {% if broker.dba %}<p class="muted">Also trading as {{ broker.dba }}</p>{% endif %}
+</div>
+{% if can_request %}
+<form method="post" action="/brokers/{{ broker.id }}/request"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn primary" type="submit">Request deletion for {{ active.label }}</button></form>
+{% endif %}
+</header>
+
+{% if broker.source == 'ca-registry' and not broker.in_registry %}
+<div class="callout tone-warn">This company is no longer in the latest registry. Its contact details may be out of date.</div>
+{% endif %}
+
+<div class="cols wide-left">
+<div class="stack-lg">
+  <section class="card">
+    <h2>What it reports</h2>
+    {% if broker.flags %}
+    <ul class="tags">{% for f in broker.flags %}<li class="tag{% if f in SENSITIVE_FLAGS %} tag-sensitive{% endif %}">{{ f | flag }}</li>{% endfor %}</ul>
+    {% elif broker.source == 'custom' %}
+    <p class="muted">You added this company yourself, so there is no registry filing for it.</p>
+    {% else %}
+    <p class="muted">It did not report collecting any of the sensitive categories the registry asks about.</p>
+    {% endif %}
+    {% set st = broker.stats %}
+    {% if st.delete_requests %}
+    <dl class="facts">
+      <dt>Deletion requests last year</dt><dd>{{ '{:,}'.format(st.delete_requests) }}</dd>
+      <dt>Complied with in full</dt><dd>{{ '{:,}'.format(st.delete_complied | default(0)) }}</dd>
+      <dt>Denied</dt><dd>{{ '{:,}'.format(st.delete_denied | default(0)) }}</dd>
+      <dt>Typical time to answer</dt><dd>{% set md = st.delete_median_days | default(0) %}{{ 'Same day' if md == 0 else md ~ (' day' if md == 1 else ' days') }} (median)</dd>
+    </dl>
+    <p class="muted small">Self-reported by the broker in its registry filing.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Requests for {{ active.label if active else 'this profile' }}</h2>
+    {% if mine %}
+    <table class="table">
+      <thead><tr><th>Reference</th><th>Status</th><th>Sent</th></tr></thead>
+      <tbody>{% for r in mine %}<tr><td><a href="/requests/{{ r.id }}" class="mono">{{ r.ref }}</a>{% if r.cycle > 1 %} <span class="tag">round {{ r.cycle }}</span>{% endif %}</td><td>{{ pill(r.status) }}</td><td>{{ r.sent_at | date }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">Not contacted yet.</p>{% endif %}
+  </section>
+</div>
+
+<aside class="stack-lg">
+  <section class="card">
+    <h2>Contact</h2>
+    <dl class="facts">
+      <dt>Privacy email</dt><dd>{{ broker.email or '-' }}{% if broker.email_override %}<br><span class="muted small">You use {{ broker.email_override }} instead</span>{% endif %}</dd>
+      {% if broker.website %}<dt>Website</dt><dd><a href="{{ broker.website }}" rel="noopener noreferrer" target="_blank">{{ broker.website | replace('https://', '') | replace('http://', '') | truncate(40, true) }}</a></dd>{% endif %}
+      {% if broker.rights_urls %}<dt>Privacy rights page{{ 's' if broker.rights_urls | length > 1 }}</dt><dd>{% for u in broker.rights_urls[:8] %}<a href="{{ u }}" rel="noopener noreferrer" target="_blank">{{ u | replace('https://', '') | replace('http://', '') | truncate(40, true) }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+      {% if broker.address %}<dt>Address</dt><dd>{{ broker.address }}{% if broker.country %}, {{ broker.country }}{% endif %}</dd>{% endif %}
+      {% if broker.phone %}<dt>Phone</dt><dd>{{ broker.phone }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Your settings</h2>
+    <form method="post" action="/brokers/{{ broker.id }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="choice"><input type="checkbox" name="enabled" value="1"{% if broker.enabled %} checked{% endif %}><span><strong>Include in campaigns</strong><br><small>Switch off to never contact this company.</small></span></label>
+      <label class="field"><span>Send to a different address</span>
+        <input type="email" name="email_override" value="{{ broker.email_override }}" placeholder="{{ broker.email }}">
+        <small>Use this if the listed address bounces or the company tells you a better one.</small></label>
+      <label class="field"><span>Notes</span><textarea name="notes" rows="3">{{ broker.notes }}</textarea></label>
+      <div><button class="btn" type="submit">Save</button></div>
+    </form>
+  </section>
+</aside>
+</div>
+{% endblock %}

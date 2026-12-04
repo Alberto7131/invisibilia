@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Contact brokers · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head"><div>
+  <h1>Contact brokers</h1>
+  <p class="muted">For {{ active.data.full_name }} · {{ residence_label(active.data) }}</p>
+</div></header>
+
+{% if is_california %}
+<div class="callout tone-info">
+  <strong>You live in California: also use DROP.</strong> The state’s free Delete Request and Opt-out Platform sends one verified request to every registered broker. It is on your <a href="/checklist#ca-drop">checklist</a>. Emailing brokers as well gives you a written record and usually a faster answer.
+</div>
+{% endif %}
+
+{% if not eligible %}
+<div class="card empty"><h2>Nobody left to contact</h2><p>Every enabled broker with a contact address already has a request from this profile.</p><a class="btn" href="/requests">See requests</a></div>
+{% else %}
+<div class="cols wide-left">
+  <form method="post" action="/campaign" class="card stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Who to contact</h2>
+    <label class="choice"><input type="radio" name="scope" value="all" checked>
+      <span><strong>Every broker</strong> <span class="muted">({{ eligible }})</span><br><small>All registered data brokers that have not been contacted yet.</small></span></label>
+    <label class="choice"><input type="radio" name="scope" value="sensitive"{% if not sensitive %} disabled{% endif %}>
+      <span><strong>Brokers holding sensitive data</strong> <span class="muted">({{ sensitive }})</span><br><small>Those that report collecting precise location, government IDs, biometrics, health or children’s data, and similar.</small></span></label>
+    <label class="choice"><input type="radio" name="scope" value="sellers"{% if not sellers %} disabled{% endif %}>
+      <span><strong>Brokers that sell onward</strong> <span class="muted">({{ sellers }})</span><br><small>Those that report selling to governments, law enforcement, foreign actors or AI developers.</small></span></label>
+    <label class="field narrow"><span>Start with at most</span>
+      <input type="number" name="limit" min="0" max="2000" value="0" inputmode="numeric">
+      <small>0 means no limit. Starting with 20 or so lets you see how replies look first.</small>
+    </label>
+    <p class="muted small">
+      {% if policy.approval == 'review' %}Nothing is sent yet: the emails are written and wait in the Outbox for your approval.
+      {% else %}Emails are queued immediately and sent without further approval (you chose this in Settings).{% endif %}
+      At most {{ policy.daily_limit }} go out per day.
+    </p>
+    <div><button class="btn primary" type="submit">Write the requests</button></div>
+  </form>
+
+  <section class="card">
+    <div class="card-head"><h2>The letter</h2><span class="pill tone-muted">{{ regulation.short }}</span></div>
+    <p class="muted small">Based on where {{ active.data.full_name }} lives, requests rely on the {{ regulation.name }}. Brokers get {{ regulation.deadline_days }} days to answer{% if not regulation.binding %}; this is a request rather than a legal demand, because no specific deletion law applies there{% endif %}. Example{% if sample %} for {{ sample.name }}{% endif %}:</p>
+    <p class="mono-head">{{ preview_subject }}</p>
+    <pre class="letter">{{ preview_body }}</pre>
+    <p class="muted small">To change which details are disclosed, <a href="/profiles/{{ active.id }}">edit the profile</a>.</p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

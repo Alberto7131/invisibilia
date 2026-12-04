@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Welcome · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Take your data back</h1>
+<p class="lede">Data brokers collect and sell personal details: addresses, phone numbers, location history. The law in many places lets you tell them to delete it. Invisibilia writes those requests, sends them from your own mailbox, and keeps asking until each broker answers.</p></div></header>
+
+<ol class="steps">
+  <li class="card">
+    <h2>1. Say who to look for</h2>
+    <p>Create a profile with the name, email addresses and address brokers may hold. It is stored encrypted on this machine and sent only to the brokers you choose.</p>
+    <a class="btn primary" href="/profiles/new">Create a profile</a>
+  </li>
+  <li class="card">
+    <h2>2. Choose brokers and review the letter</h2>
+    <p>The list has every data broker registered with the State of California, with the privacy contact each one filed. You see every email before it goes.</p>
+  </li>
+  <li class="card">
+    <h2>3. Let it run</h2>
+    <p>Connect your mailbox and requests go out a few at a time. Replies are filed against each request, reminders go out when a deadline passes, and requests repeat every few months.</p>
+    <a class="btn" href="/settings#mail">Connect a mailbox</a>
+  </li>
+</ol>
+{% endblock %}

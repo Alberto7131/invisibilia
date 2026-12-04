@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, pager %}
+{% block title %}Requests · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head"><div>
+  <h1>Requests</h1>
+  <p class="muted">Every deletion request for {{ active.data.full_name }}.</p>
+</div>
+<a class="btn" href="/campaign">Contact more brokers</a></header>
+
+<div class="toolbar">
+  <nav class="chips" aria-label="Filter">
+    {% for key, label, n in chips %}
+    <a href="{{ qs(request, show=key, page=None) }}"{% if show == key %} aria-current="true"{% endif %}>{{ label }} <span>{{ n }}</span></a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="/requests" class="search" role="search">
+    {% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Broker or reference" aria-label="Search requests">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+
+<section class="card flush">
+  {% if rows %}
+  <table class="table">
+    <thead><tr><th>Broker</th><th>Status</th><th>Sent</th><th>Reply due</th><th>Last activity</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/requests/{{ r.id }}"><strong>{{ r.broker.name }}</strong></a>{% if r.cycle > 1 %} <span class="tag">round {{ r.cycle }}</span>{% endif %}<br><span class="muted small mono">{{ r.ref }}</span></td>
+      <td>{{ pill(r.status) }}{% if r.needs_review and r.status != S.CANCELLED %} <span class="tag tag-sensitive">check</span>{% endif %}</td>
+      <td>{{ r.sent_at | date }}</td>
+      <td>{% if r.status in S.WAITING and r.due_at %}{{ r.due_at | date }}{% set d = days_left(r.due_at, now) %}<br><span class="muted small">{% if d >= 0 %}{{ d }} day{{ 's' if d != 1 }} left{% else %}overdue{% endif %}</span>{% else %}-{% endif %}</td>
+      <td>{{ r.last_activity_at | rel }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p class="muted">{% if q or show %}No requests match.{% else %}No requests yet. <a href="/campaign">Choose brokers to contact</a>{% endif %}</p></div>
+  {% endif %}
+</section>
+{{ pager(request, page, pages) }}
+{% endblock %}

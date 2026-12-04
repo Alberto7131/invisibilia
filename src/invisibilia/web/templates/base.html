@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Invisibilia{% endblock %}</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="26" height="26"> Invisibilia</a>
+
+    {% if profiles | length > 1 %}
+    <details class="switcher">
+      <summary><span class="muted">Profile</span> <strong>{{ active.label if active else '-' }}</strong></summary>
+      <ul>
+        {% for p in profiles %}
+        <li><a href="/?p={{ p.id }}"{% if active and p.id == active.id %} aria-current="true"{% endif %}>{{ p.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    {% macro navlink(href, label, count=0, tone='') -%}
+    {% set here = (path == href) or (href != '/' and path.startswith(href)) %}
+    <a href="{{ href }}"{% if here %} aria-current="page"{% endif %}>{{ label }}{% if count %} <span class="badge {{ tone }}">{{ count }}</span>{% endif %}</a>
+    {%- endmacro %}
+    <nav class="nav" aria-label="Main">
+      {{ navlink('/', 'Overview') }}
+      {{ navlink('/requests', 'Requests', counts.attention, 'tone-warn') }}
+      {{ navlink('/outbox', 'Outbox', counts.outbox, 'tone-info') }}
+      {{ navlink('/brokers', 'Brokers') }}
+      {{ navlink('/checklist', 'Checklist') }}
+      <hr>
+      {{ navlink('/profiles', 'Profiles') }}
+      {{ navlink('/settings', 'Settings') }}
+    </nav>
+
+    <div class="side-foot">
+      <form method="post" action="/run-now">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="next" value="{{ path }}">
+        <button class="btn quiet block" type="submit" title="Send what is due and check for replies now">Check now</button>
+      </form>
+      <p class="muted small">{% if runtime.last_tick %}Last checked {{ runtime.last_tick | todt | rel }}{% else %}Not checked yet{% endif %}</p>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="link" type="submit">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    {% if demo %}
+    <div class="banner tone-info">Demo mode. Alex Example is fictional and nothing is ever sent. Erase the demo under Settings to start for real.</div>
+    {% endif %}
+    {% if runtime.mail_error %}
+    <div class="banner tone-bad">Sending is failing: {{ runtime.mail_error }} <a href="/settings#mail">Check mail settings</a></div>
+    {% endif %}
+    {% if runtime.inbox_error %}
+    <div class="banner tone-bad">Replies cannot be read: {{ runtime.inbox_error }} <a href="/settings#mail">Check mail settings</a></div>
+    {% endif %}
+    {% for f in flashes %}
+    <div class="flash tone-{{ 'good' if f.kind == 'ok' else f.kind }}" role="status">{{ f.text }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

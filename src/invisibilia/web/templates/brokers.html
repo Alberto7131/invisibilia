@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, pager, flag_list %}
+{% block title %}Brokers · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head"><div>
+  <h1>Brokers</h1>
+  <p class="muted">{{ all_total }} companies. {% if registry.title %}Contact details come from the {{ registry.title }} ({{ registry.edition }} edition, retrieved {{ registry.retrieved }}), a public record the brokers file themselves.{% endif %}</p>
+</div>
+<a class="btn" href="/brokers/new">Add a company</a></header>
+
+<div class="toolbar">
+  <form method="get" action="/brokers" class="search wide" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Name or website" aria-label="Search brokers">
+    <select name="flag" aria-label="Filter">
+      <option value="">All brokers</option>
+      <option value="sensitive"{% if flag == 'sensitive' %} selected{% endif %}>Holds sensitive data</option>
+      <optgroup label="Collects">
+        {% for key in SENSITIVE_FLAGS %}<option value="{{ key }}"{% if flag == key %} selected{% endif %}>{{ FLAG_LABELS[key] }}</option>{% endfor %}
+      </optgroup>
+      <optgroup label="Other">
+        {% for key, label in FLAG_LABELS.items() %}{% if key not in SENSITIVE_FLAGS %}<option value="{{ key }}"{% if flag == key %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+        <option value="custom"{% if flag == 'custom' %} selected{% endif %}>Added by you</option>
+        <option value="off"{% if flag == 'off' %} selected{% endif %}>Switched off</option>
+      </optgroup>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <span class="muted">{{ total }} shown</span>
+</div>
+
+<section class="card flush">
+  {% if rows %}
+  <table class="table">
+    <thead><tr><th>Company</th><th>Reported data</th><th>Typical reply</th><th>{{ active.label if active else 'Status' }}</th></tr></thead>
+    <tbody>
+    {% for b in rows %}
+    <tr{% if not b.enabled %} class="off"{% endif %}>
+      <td><a href="/brokers/{{ b.id }}"><strong>{{ b.name }}</strong></a>{% if not b.enabled %} <span class="tag">off</span>{% endif %}{% if b.source == 'custom' %} <span class="tag">yours</span>{% endif %}
+        {% if b.dba %}<br><span class="muted small">{{ b.dba | truncate(70, true) }}</span>{% endif %}</td>
+      <td>{{ flag_list(b) }}</td>
+      <td>{% if b.stats.delete_requests %}{% set md = b.stats.delete_median_days | default(0) %}{{ 'Same day' if md == 0 else md ~ (' day' if md == 1 else ' days') }}{% else %}<span class="muted">-</span>{% endif %}</td>
+      <td>{% if b.id in latest %}<a href="/requests/{{ latest[b.id].id }}">{{ pill(latest[b.id].status) }}</a>{% else %}<span class="muted">Not contacted</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p class="muted">No brokers match.</p></div>
+  {% endif %}
+</section>
+{{ pager(request, page, pages) }}
+{% endblock %}

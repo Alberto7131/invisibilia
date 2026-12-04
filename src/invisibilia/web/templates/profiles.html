@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Profiles · Invisibilia{% endblock %}
+{% block content %}
+<header class="page-head"><div>
+  <h1>Profiles</h1>
+  <p class="muted">The people this dashboard requests deletion for. Add family members only with their permission.</p>
+</div>
+<a class="btn primary" href="/profiles/new">Add a profile</a></header>
+
+{% if rows %}
+<section class="card flush">
+<table class="table">
+  <thead><tr><th>Profile</th><th>Lives in</th><th>Requests</th><th></th></tr></thead>
+  <tbody>
+  {% for p in rows %}
+  <tr{% if p.archived %} class="off"{% endif %}>
+    <td><a href="/profiles/{{ p.id }}"><strong>{{ p.label }}</strong></a>{% if p.archived %} <span class="tag">paused</span>{% endif %}{% if not p.is_self %} <span class="tag">on their behalf</span>{% endif %}<br><span class="muted small">{{ p.data.full_name }}</span></td>
+    <td>{{ residence_label(p.data) }}</td>
+    <td>{{ p.requests | length }}</td>
+    <td class="actions">
+      <a class="link" href="/profiles/{{ p.id }}">Edit</a>
+      <form method="post" action="/profiles/{{ p.id }}/archive"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="archived" value="{{ '0' if p.archived else '1' }}"><button class="link" type="submit">{{ 'Resume' if p.archived else 'Pause' }}</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+{% else %}
+<div class="card empty"><h2>No profiles yet</h2><p>Start with your own details.</p><a class="btn primary" href="/profiles/new">Create a profile</a></div>
+{% endif %}
+{% endblock %}

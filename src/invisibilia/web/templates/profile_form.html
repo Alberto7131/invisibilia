@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errors_box %}
+{% block title %}{{ 'Edit profile' if target else 'New profile' }} · Invisibilia{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/profiles">Profiles</a> / {{ target.label if target else 'New' }}</p>
+<header class="page-head"><div>
+  <h1>{{ 'Edit profile' if target else 'New profile' }}</h1>
+  <p class="muted">Brokers can only delete records they can find, so give the details they are likely to hold. Everything here is encrypted on this machine and goes only to the brokers you choose.</p>
+</div></header>
+
+{{ errors_box(errors) }}
+{% set a = data.address or {} %}
+{% set d = data.disclose or {} %}
+<form method="post" action="{{ '/profiles/' ~ target.id if target else '/profiles/new' }}" class="stack-lg form-narrow">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <fieldset class="card stack">
+    <legend>Whose details are these?</legend>
+    <label class="choice"><input type="radio" name="who" value="self"{% if is_self %} checked{% endif %} data-toggle="agent" data-show="0"><span><strong>Mine</strong></span></label>
+    <label class="choice"><input type="radio" name="who" value="other"{% if not is_self %} checked{% endif %} data-toggle="agent" data-show="1"><span><strong>Someone else’s</strong><br><small>A family member or someone who has asked you to do this for them.</small></span></label>
+    <div id="agent" class="stack"{% if is_self %} hidden{% endif %}>
+      <label class="field"><span>Your own name</span><input name="agent_name" value="{{ data.agent_name }}" autocomplete="name">
+        <small>Each letter says you are sending it as this person’s authorised agent.</small></label>
+      <label class="choice"><input type="checkbox" name="authorization" value="1"{% if target and not target.is_self %} checked{% endif %}><span><strong>This person has authorised me in writing to make these requests for them.</strong><br><small>Brokers may ask to see that authorisation. Never add someone without their knowledge.</small></span></label>
+    </div>
+    <label class="field"><span>Short name for this profile <em>(optional)</em></span><input name="label" value="{{ label }}" maxlength="80" placeholder="e.g. Me, Mum"></label>
+  </fieldset>
+
+  <fieldset class="card stack">
+    <legend>Name and contact</legend>
+    <label class="field"><span>Full legal name</span><input name="full_name" value="{{ data.full_name }}" required autocomplete="off"></label>
+    <label class="field"><span>Email addresses</span><textarea name="emails" rows="2" required>{{ (data.emails or []) | join('\n') }}</textarea>
+      <small>One per line: every address a broker might have on file, including old ones.</small></label>
+    <label class="field"><span>Other names <em>(optional)</em></span><textarea name="other_names" rows="2">{{ (data.other_names or []) | join('\n') }}</textarea>
+      <small>One per line: maiden name, former names, common misspellings.</small></label>
+    <label class="field"><span>Phone numbers <em>(optional)</em></span><textarea name="phones" rows="2">{{ (data.phones or []) | join('\n') }}</textarea></label>
+    <label class="field narrow"><span>Date of birth <em>(optional)</em></span><input type="date" name="date_of_birth" value="{{ data.date_of_birth }}"></label>
+  </fieldset>
+
+  <fieldset class="card stack">
+    <legend>Where they live</legend>
+    <p class="muted small">The country (and US state) decides which privacy law the letters cite.</p>
+    <div class="field-row">
+      <label class="field"><span>Country</span>
+        <select name="country" required data-country>
+          <option value="">Choose…</option>
+          {% for code, name in countries | dictsort(by='value') %}{% if code != 'ZZ' %}<option value="{{ code }}"{% if data.country == code %} selected{% endif %}>{{ name }}</option>{% endif %}{% endfor %}
+          <option value="ZZ"{% if data.country == 'ZZ' %} selected{% endif %}>Other country</option>
+        </select></label>
+      <label class="field" data-us-only><span>US state</span>
+        <select name="region">
+          <option value="">Choose…</option>
+          {% for code, name in states.items() %}<option value="{{ code }}"{% if data.region == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select></label>
+    </div>
+    <label class="field"><span>Street address <em>(optional)</em></span><input name="line1" value="{{ a.line1 }}" autocomplete="off"></label>
+    <label class="field"><span>Apartment, suite <em>(optional)</em></span><input name="line2" value="{{ a.line2 }}" autocomplete="off"></label>
+    <div class="field-row">
+      <label class="field"><span>City</span><input name="city" value="{{ a.city }}" autocomplete="off"></label>
+      <label class="field"><span>Postal code</span><input name="postal_code" value="{{ a.postal_code }}" autocomplete="off"></label>
+    </div>
+    <label class="field" data-non-us><span>Province or region <em>(optional)</em></span><input name="region_text" value="{{ a.region if data.country != 'US' else '' }}"></label>
+    <label class="field"><span>Previous addresses <em>(optional)</em></span><textarea name="previous_addresses" rows="2">{{ (data.previous_addresses or []) | join('\n') }}</textarea>
+      <small>One per line. Brokers often still list places you lived years ago.</small></label>
+  </fieldset>
+
+  <fieldset class="card stack">
+    <legend>What brokers are told</legend>
+    <p class="muted small">Name and email addresses are always included. The rest is your choice: more detail helps brokers find records, but tells them more.</p>
+    <label class="choice"><input type="checkbox" name="disclose_address" value="1"{% if d.address is not defined or d.address %} checked{% endif %}><span><strong>Postal addresses</strong><br><small>Recommended. Most broker records are keyed on name and address.</small></span></label>
+    <label class="choice"><input type="checkbox" name="disclose_other_names" value="1"{% if d.other_names is not defined or d.other_names %} checked{% endif %}><span><strong>Other names</strong></span></label>
+    <label class="choice"><input type="checkbox" name="disclose_phones" value="1"{% if d.phones %} checked{% endif %}><span><strong>Phone numbers</strong></span></label>
+    <label class="choice"><input type="checkbox" name="disclose_date_of_birth" value="1"{% if d.date_of_birth %} checked{% endif %}><span><strong>Date of birth</strong><br><small>Only if brokers ask for it. It is rarely needed.</small></span></label>
+  </fieldset>
+
+  <div class="button-row">
+    <button class="btn primary" type="submit">Save profile</button>
+    <a class="btn quiet" href="{{ '/profiles' if target else '/' }}">Cancel</a>
+  </div>
+</form>
+
+{% if target %}
+<section class="card danger-zone form-narrow">
+  <h2>Delete this profile</h2>
+  <p>Deletes the profile with all of its requests and stored emails from this machine. Requests already sent to brokers stay valid, but replies will no longer be tracked.</p>
+  <form method="post" action="/profiles/{{ target.id }}/delete" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><span>Type <strong>{{ target.label }}</strong> to confirm</span><input name="confirm" autocomplete="off" required></label>
+    <div><button class="btn danger" type="submit">Delete profile</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

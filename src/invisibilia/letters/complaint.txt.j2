@@ -1,0 +1,10 @@
+To {{ reg.authority }},
+
+I wish to complain about {{ broker_name }}{% if broker_website %} ({{ broker_website }}){% endif %}.
+
+On {{ sent_on }} I asked {{ broker_name }} by email ({{ recipient }}) to delete my personal information and to stop selling or sharing it{% if reg.binding %}, relying on the {{ reg.name }}{% endif %}. {% if reminders %}I reminded them {{ reminders }} after that. {% endif %}{{ outcome }}
+
+I ask that you look into this and require {{ broker_name }} to comply with my request. I can provide copies of all correspondence (my reference: {{ ref }}).
+
+Yours faithfully,
+{{ full_name }}

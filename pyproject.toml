@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "invisibilia"
+version = "0.1.0"
+description = "Self-hosted, open-source personal data removal: send, track and repeat deletion requests to data brokers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["privacy", "data-brokers", "gdpr", "ccpa", "opt-out", "self-hosted"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: FastAPI",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "sqlalchemy>=2.0.30",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.9",
+  "cryptography>=42",
+  "itsdangerous>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "aiosmtpd>=1.4", "ruff>=0.6"]
+
+[project.scripts]
+invisibilia = "invisibilia.cli:main"
+
+[project.urls]
+Repository = "https://github.com/ElarizT/invisibilia"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/invisibilia"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B008", "SIM102", "SIM105", "SIM108"]
