@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ElarizT/invisibilia/security/advisories/new
+    about: Please report security problems privately, never in a public issue.
+  - name: Ask a question or share an idea
+    url: https://github.com/ElarizT/invisibilia/discussions
+    about: Setup help, "does broker X answer GDPR requests?", and anything that is not a bug.

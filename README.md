@@ -1,5 +1,11 @@
 # Invisibilia
 
+[![CI](https://github.com/ElarizT/invisibilia/actions/workflows/ci.yml/badge.svg)](https://github.com/ElarizT/invisibilia/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ElarizT/invisibilia?include_prereleases)](https://github.com/ElarizT/invisibilia/releases)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-black?logo=github)](https://codespaces.new/ElarizT/invisibilia)
+
 **Self-hosted, open-source personal data removal.** Invisibilia asks data brokers to delete
 what they hold about you, keeps track of every answer, reminds the ones that go quiet, and
 asks again a few months later — the job that services like Incogni or DeleteMe charge a
@@ -55,6 +61,15 @@ data-removal company.
 ## Quick start
 
 ### Docker
+
+Using the published image (from the first release onwards):
+
+```bash
+docker run -d --name invisibilia -p 127.0.0.1:8480:8480 \
+  -v invisibilia-data:/data ghcr.io/elarizt/invisibilia:latest
+```
+
+Or build it yourself with Compose:
 
 ```bash
 git clone https://github.com/ElarizT/invisibilia.git
@@ -155,7 +170,7 @@ invisibilia registry import    update the broker list from an official registry 
 - [Security and privacy](docs/security.md): threat model, encryption, deployment
 - [Laws and letters](docs/legal.md): which law is cited where, and the limits
 - [The broker list](docs/brokers.md): where it comes from and how to update it
-- [Contributing](CONTRIBUTING.md)
+- [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
 ## Roadmap
 
@@ -164,6 +179,29 @@ invisibilia registry import    update the broker list from an official registry 
 - Assisted web-form opt-outs for the people-search sites that refuse email
 - One mailbox per profile
 - Signed authorisation letters for requests made on someone else's behalf
+
+More in [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+Invisibilia gets better with every country, broker and reply people add, and much of that
+needs no code:
+
+- **Know your country's privacy law?** Help cite it properly
+  ([law or letter wording](https://github.com/ElarizT/invisibilia/issues/new?template=jurisdiction.yml)).
+- **Got a broker reply that was sorted wrongly?** Redact it and
+  [share it](https://github.com/ElarizT/invisibilia/issues/new?template=misclassified-reply.yml);
+  it becomes a test case.
+- **A broker's address bounced?**
+  [Report it with the correct source](https://github.com/ElarizT/invisibilia/issues/new?template=broker.yml).
+- **Write Python?** Start with a
+  [good first issue](https://github.com/ElarizT/invisibilia/issues?q=is%3Aopen+label%3A%22good+first+issue%22),
+  or open the repository in [Codespaces](https://codespaces.new/ElarizT/invisibilia) to get a
+  running demo with no setup.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Questions
+are welcome in [Discussions](https://github.com/ElarizT/invisibilia/discussions). Security
+problems: see [SECURITY.md](SECURITY.md).
 
 ## Licence
 

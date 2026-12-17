@@ -16,3 +16,6 @@ htmlcov/
 *.db-shm
 secret.key
 .env
+
+# Demo instance created by `invisibilia --data-dir ./demo demo` and the dev container.
+/demo/

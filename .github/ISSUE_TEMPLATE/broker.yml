@@ -1,0 +1,44 @@
+name: Broker list correction or new registry
+description: A bundled broker's contact details are wrong, or an official registry we could import.
+labels: ["broker data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A wrong address sends someone's personal details to a stranger, so the bundled list only
+        uses contact details from **public, authoritative sources** (see
+        [docs/brokers.md](https://github.com/ElarizT/invisibilia/blob/HEAD/docs/brokers.md)).
+
+        To contact a company that is not in the list, you do not need an issue: use
+        **Brokers → Add a company** in your own instance.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - A bundled broker's address bounces or is wrong
+        - An official broker registry we could import (another state or country)
+    validations:
+      required: true
+  - type: input
+    id: broker
+    attributes:
+      label: Broker or registry name
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Authoritative source
+      description: |
+        A link to where the correct details are published by the broker itself (its privacy
+        policy) or by a regulator. For a registry: the page, who publishes it, whether it can be
+        downloaded (CSV, JSON…), and how often it is updated.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What you saw
+      description: For example, the bounce message. Remove your own address and name first.
+      render: text

@@ -1,0 +1,44 @@
+name: Broker reply sorted wrongly
+description: A broker's reply was classified as the wrong thing (or flagged as unclear when it was clear).
+labels: ["classifier"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Real replies are the best way to improve the classifier, and every report becomes a test
+        case. **Before pasting, redact everything that identifies you**: your name, addresses,
+        email, phone, account or case numbers, and the `INV-` reference. Replace them with
+        `[NAME]`, `[EMAIL]` and so on. Keep the broker's own wording intact.
+  - type: input
+    id: broker
+    attributes:
+      label: Broker
+      description: Optional, but helpful if brokers reuse the same template.
+  - type: dropdown
+    id: got
+    attributes:
+      label: What Invisibilia said
+      options: [Deleted, No data held, Wants more information, Use a web form, Refused, Acknowledged, Bounced, Unclear]
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: What it should have said
+      options: [Deleted, No data held, Wants more information, Use a web form, Refused, Acknowledged, Bounced, Unclear]
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The reply, redacted
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed my name, contact details, case numbers and request reference.
+          required: true
