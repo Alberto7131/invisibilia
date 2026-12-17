@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Invisibilia does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do not paste personal data.** Replace real names, addresses, email addresses
+        and phone numbers with placeholders such as `Alex Example` and `alex@example.org`.
+        Never paste a `secret.key`, a database, or mailbox passwords.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: If you can, reproduce it in demo mode (`invisibilia --data-dir ./demo demo`).
+      placeholder: |
+        1. ...
+        2. ...
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you run it
+      options:
+        - Docker
+        - pip / Python
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag, or the commit if you installed from git.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Remove anything personal first.
+      render: text

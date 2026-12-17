@@ -1,0 +1,42 @@
+name: Law or letter wording
+description: Cite a law for a country or state that gets a generic letter today, or correct the wording.
+labels: ["legal wording"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The letters live in `src/invisibilia/regulations.py` and `src/invisibilia/letters/`.
+        Every legal claim needs a citation; see
+        [docs/legal.md](https://github.com/ElarizT/invisibilia/blob/HEAD/docs/legal.md).
+        You do not need to write code: a well-sourced issue is a real contribution.
+  - type: input
+    id: where
+    attributes:
+      label: Country or state
+    validations:
+      required: true
+  - type: textarea
+    id: law
+    attributes:
+      label: The law and provisions
+      description: Name of the law, the articles or sections for deletion and objection, and links to the official text.
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Response deadline, with its provision
+  - type: input
+    id: authority
+    attributes:
+      label: Where to complain
+      description: The regulator and its complaint page.
+  - type: dropdown
+    id: background
+    attributes:
+      label: Your background
+      description: Optional. It helps reviewers know how to weigh the suggestion.
+      options:
+        - I practise or study law in this area
+        - I have used this law myself
+        - I researched it for this issue

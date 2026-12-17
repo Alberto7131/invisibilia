@@ -1,0 +1,19 @@
+{
+  "name": "Invisibilia",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -e '.[dev]' && invisibilia --data-dir ./demo demo",
+  "postAttachCommand": "echo 'Run: invisibilia --data-dir ./demo serve   (then open port 8480)'",
+  "forwardPorts": [8480],
+  "portsAttributes": {
+    "8480": { "label": "Dashboard", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": {
+        "python.testing.pytestEnabled": true,
+        "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }
+      }
+    }
+  }
+}

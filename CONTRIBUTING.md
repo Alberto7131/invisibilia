@@ -1,6 +1,33 @@
 # Contributing
 
-Thank you for helping. A few things specific to this project:
+Thank you for helping. Invisibilia is young, and contributions of every size matter.
+
+## Ways to help
+
+You do not need to write code for most of these:
+
+| If you… | You can… |
+| --- | --- |
+| know a privacy law outside the US, EU, UK, Canada or Brazil | [cite it for the letters](https://github.com/ElarizT/invisibilia/issues/new?template=jurisdiction.yml) |
+| got a broker reply that was sorted wrongly | [share it, redacted](https://github.com/ElarizT/invisibilia/issues/new?template=misclassified-reply.yml); it becomes a test case |
+| found a broker address that bounces | [report the correct, sourced address](https://github.com/ElarizT/invisibilia/issues/new?template=broker.yml) |
+| speak another language | help translate the letters (see the `translation` label) |
+| run a home server platform (Unraid, YunoHost…) | package Invisibilia for it (see the `packaging` label) |
+| set it up with a mail provider | write a short setup guide for that provider |
+| write Python | pick an issue labelled [`good first issue`](https://github.com/ElarizT/invisibilia/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/ElarizT/invisibilia/issues?q=is%3Aopen+label%3A%22help+wanted%22) |
+
+Before starting on something big, say so on the issue (or open one), so work is not duplicated
+and the approach can be agreed first. Questions go in
+[Discussions](https://github.com/ElarizT/invisibilia/discussions). Report security problems
+privately as described in [SECURITY.md](SECURITY.md).
+
+## The fastest way to start
+
+Open the repository in [GitHub Codespaces](https://codespaces.new/ElarizT/invisibilia) or any
+dev-container editor. Dependencies install and a demo instance is created for you; run
+`invisibilia --data-dir ./demo serve` and open port 8480.
+
+A few things specific to this project:
 
 ## Setting up
 
@@ -58,3 +85,18 @@ src/invisibilia/
 
 Bump `SCHEMA_VERSION` in `db.py` and add a migration step there, so existing data
 directories upgrade in place.
+
+## Pull requests
+
+- Keep them focused: one change per pull request is reviewed fastest.
+- Add or update tests. For the classifier, a new case in `tests/test_classifier.py` is
+  usually all a fix needs.
+- Note user-facing changes under "Unreleased" in [CHANGELOG.md](CHANGELOG.md).
+- Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Releasing (maintainers)
+
+1. Set `version` in `pyproject.toml` and move the "Unreleased" changelog entries under it.
+2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The release workflow tests, builds, publishes the Docker image to
+   `ghcr.io/elarizt/invisibilia` and the package to PyPI, and creates the GitHub release.

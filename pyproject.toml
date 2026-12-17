@@ -36,6 +36,9 @@ invisibilia = "invisibilia.cli:main"
 
 [project.urls]
 Repository = "https://github.com/ElarizT/invisibilia"
+Issues = "https://github.com/ElarizT/invisibilia/issues"
+Changelog = "https://github.com/ElarizT/invisibilia/blob/HEAD/CHANGELOG.md"
+Documentation = "https://github.com/ElarizT/invisibilia/tree/HEAD/docs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/invisibilia"]
