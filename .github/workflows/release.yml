@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag such as v0.1.0 to publish. The tag must match the version in pyproject.toml.
+# Publish by pushing a tag such as v0.1.0, or with Releases -> "Create a new release" and a
+# new tag. The tag must match the version in pyproject.toml.
 on:
   push:
     tags: ["v*"]
@@ -90,8 +91,14 @@ jobs:
         with:
           name: dist
           path: dist/
+      # Works both for a pushed tag and for a release made with GitHub's "Create a new
+      # release" button (which creates the tag and the release together).
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "$GITHUB_REF_NAME" dist/*
-          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
