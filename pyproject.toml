@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "Self-hosted, open-source personal data removal: send, track and repeat deletion requests to data brokers."
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "AUTHORS"]
+authors = [{ name = "ElarizT" }]
+maintainers = [{ name = "ElarizT" }]
 requires-python = ">=3.11"
 keywords = ["privacy", "data-brokers", "gdpr", "ccpa", "opt-out", "self-hosted"]
 classifiers = [
@@ -36,6 +38,7 @@ invisibilia = "invisibilia.cli:main"
 
 [project.urls]
 Repository = "https://github.com/ElarizT/invisibilia"
+Issues = "https://github.com/ElarizT/invisibilia/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/invisibilia"]

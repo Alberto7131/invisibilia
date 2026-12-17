@@ -155,7 +155,7 @@ invisibilia registry import    update the broker list from an official registry 
 - [Security and privacy](docs/security.md): threat model, encryption, deployment
 - [Laws and letters](docs/legal.md): which law is cited where, and the limits
 - [The broker list](docs/brokers.md): where it comes from and how to update it
-- [Contributing](CONTRIBUTING.md)
+- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [reporting security problems](SECURITY.md)
 
 ## Roadmap
 
@@ -165,7 +165,15 @@ invisibilia registry import    update the broker list from an official registry 
 - One mailbox per profile
 - Signed authorisation letters for requests made on someone else's behalf
 
+## Contributors
+
+Created and maintained by [@ElarizT](https://github.com/ElarizT). Everyone who has
+contributed is listed in [AUTHORS](AUTHORS); pull requests are welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
-Code: [MIT](LICENSE). The bundled broker list is derived from a public record published by
+Invisibilia is free and open-source software, with no paid tier, telemetry or closed
+components. Code, documentation and artwork: [MIT](LICENSE). Dependencies are all
+permissively licensed; see [THIRD_PARTY.md](THIRD_PARTY.md). The bundled broker list is derived from a public record published by
 the California Privacy Protection Agency; see [docs/brokers.md](docs/brokers.md).

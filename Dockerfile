@@ -1,6 +1,6 @@
 FROM python:3.13-slim AS build
 WORKDIR /src
-COPY pyproject.toml README.md LICENSE ./
+COPY pyproject.toml README.md LICENSE AUTHORS ./
 COPY src ./src
 RUN pip install --no-cache-dir --prefix=/install .
 

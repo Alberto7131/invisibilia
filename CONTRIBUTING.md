@@ -35,6 +35,21 @@ invisibilia --data-dir ./demo serve
 - **Nothing is sent in tests.** Use the fake transport in `tests/conftest.py` or the local
   SMTP/IMAP servers in `tests/test_mail.py`.
 
+## Licence of contributions
+
+Invisibilia is MIT-licensed and stays that way. By opening a pull request you agree that
+your contribution is released under the [MIT licence](LICENSE), and that you have the right
+to submit it. There is no contributor licence agreement to sign.
+
+- Only add dependencies under a permissive, OSI-approved licence (MIT, BSD, Apache-2.0,
+  ISC, PSF), and list them in [THIRD_PARTY.md](THIRD_PARTY.md).
+- Do not copy in code, fonts, icons or data you did not write unless its licence allows it
+  and you say where it came from.
+- Add yourself to [AUTHORS](AUTHORS) in your first pull request.
+
+Please also read the [code of conduct](CODE_OF_CONDUCT.md), and report security problems
+privately as described in [SECURITY.md](SECURITY.md).
+
 ## Layout
 
 ```
