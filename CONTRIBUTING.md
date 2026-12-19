@@ -40,6 +40,13 @@ pytest
 ruff check src tests && ruff format --check src tests
 ```
 
+The Python 3.13 CI job prints coverage and requires at least 75% line coverage.
+To run the same check locally:
+
+```bash
+pytest --cov=invisibilia --cov-report=term-missing --cov-fail-under=75
+```
+
 To see the interface with data in it:
 
 ```bash
