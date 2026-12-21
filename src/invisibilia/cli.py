@@ -6,6 +6,7 @@ import argparse
 import getpass
 import json
 import os
+import shlex
 import sys
 from datetime import date
 from pathlib import Path
@@ -67,7 +68,10 @@ def cmd_demo(args: argparse.Namespace, config: Config) -> int:
         except RuntimeError as exc:
             print(str(exc), file=sys.stderr)
             return 1
-    print(f"Demo data created in {config.data_dir}. Start it with: invisibilia serve")
+    command = ["invisibilia", "serve"]
+    if args.data_dir:
+        command[1:1] = ["--data-dir", args.data_dir]
+    print(f"Demo data created in {config.data_dir}. Start it with: {shlex.join(command)}")
     return 0
 
 

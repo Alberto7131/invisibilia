@@ -6,7 +6,7 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
-Nothing yet.
+- `invisibilia demo` now prints the full command to start the demo, including `--data-dir`.
 
 ## 0.1.0
 

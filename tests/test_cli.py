@@ -2,6 +2,7 @@
 
 import json
 import os
+import shlex
 
 import pytest
 from sqlalchemy import select
@@ -32,7 +33,11 @@ def test_default_command_is_serve(run_cli, monkeypatch):
 
 def test_demo_seeds_once_and_exports_to_stdout_and_file(run_cli, tmp_path, capsys):
     assert run_cli("demo") == 0
-    assert "Demo data created" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "Demo data created" in printed
+    assert printed.strip().endswith(
+        shlex.join(["invisibilia", "--data-dir", str(tmp_path), "serve"])
+    )
     assert run_cli("demo") == 1
     assert "empty instance" in capsys.readouterr().err
 
