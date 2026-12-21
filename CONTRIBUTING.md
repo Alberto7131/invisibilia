@@ -21,13 +21,22 @@ and the approach can be agreed first. Questions go in
 [Discussions](https://github.com/ElarizT/invisibilia/discussions). Report security problems
 privately as described in [SECURITY.md](SECURITY.md).
 
+## Your first pull request
+
+1. Pick an open issue and comment that you are taking it. Each one says what is needed and when
+   it is done.
+2. Fork the repository, make the change on a branch, and run the checks under
+   [Setting up](#setting-up).
+3. Open the pull request. A draft is fine if you want early feedback.
+
+On a first contribution GitHub may hold the automated checks until a maintainer approves them,
+so "waiting for approval" does not mean something is wrong with your change.
+
 ## The fastest way to start
 
 Open the repository in [GitHub Codespaces](https://codespaces.new/ElarizT/invisibilia) or any
 dev-container editor. Dependencies install and a demo instance is created for you; run
 `invisibilia --data-dir ./demo serve` and open port 8480.
-
-A few things specific to this project:
 
 ## Setting up
 

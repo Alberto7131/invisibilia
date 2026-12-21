@@ -62,14 +62,12 @@ data-removal company.
 
 ### Docker
 
-Using the published image (from the first release onwards):
-
 ```bash
 docker run -d --name invisibilia -p 127.0.0.1:8480:8480 \
   -v invisibilia-data:/data ghcr.io/elarizt/invisibilia:latest
 ```
 
-Or build it yourself with Compose:
+Or build it from source with Compose:
 
 ```bash
 git clone https://github.com/ElarizT/invisibilia.git
@@ -82,7 +80,7 @@ Open <http://localhost:8480>, choose a password, and follow the three steps on s
 ### Python (3.11 or newer)
 
 ```bash
-pip install git+https://github.com/ElarizT/invisibilia.git
+pip install invisibilia
 invisibilia serve
 ```
 
@@ -90,13 +88,22 @@ Data lives in `~/.invisibilia` (or `--data-dir`, or the Docker volume).
 
 ### Just looking?
 
+After the `pip install` above:
+
 ```bash
 invisibilia --data-dir ./demo demo
 invisibilia --data-dir ./demo serve
 ```
 
-This fills an empty instance with a fictional person and a campaign in progress. Demo mode
-never connects to a mail server.
+Or with Docker, in a container that is deleted when you stop it:
+
+```bash
+docker run --rm -p 127.0.0.1:8480:8480 ghcr.io/elarizt/invisibilia:latest \
+  sh -c "invisibilia demo && invisibilia serve"
+```
+
+Open <http://localhost:8480> and choose any password. The demo has a fictional person and a
+campaign in progress, and never connects to a mail server.
 
 ## Connecting your mailbox
 
