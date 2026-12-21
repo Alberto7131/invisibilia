@@ -23,4 +23,9 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests
       - run: ruff format --check src tests
-      - run: pytest
+      - name: Test with coverage
+        if: matrix.python == '3.13'
+        run: pytest --cov=invisibilia --cov-report=term-missing --cov-fail-under=75
+      - name: Test
+        if: matrix.python != '3.13'
+        run: pytest
