@@ -235,6 +235,51 @@ def _backoff_active(runtime: dict[str, Any], now: datetime) -> bool:
     return bool(until) and datetime.fromisoformat(until) > now
 
 
+def recent_digest(runtime: dict[str, Any], now: datetime) -> datetime | None:
+    stamp = runtime.get("digest_sent_at")
+    if not stamp:
+        return None
+    sent_at = datetime.fromisoformat(stamp)
+    return sent_at if sent_at > now - timedelta(hours=24) else None
+
+
+def sends_in_last_day(session: Session, runtime: dict[str, Any], now: datetime) -> int:
+    day_ago = now - timedelta(hours=24)
+    messages = session.scalar(
+        select(func.count(Message.id)).where(
+            Message.direction == "out",
+            Message.state == MessageState.SENT,
+            Message.sent_at > day_ago,
+        )
+    )
+    return messages + (1 if recent_digest(runtime, now) else 0)
+
+
+def last_send(session: Session, runtime: dict[str, Any]) -> datetime | None:
+    last_message = session.scalar(
+        select(func.max(Message.sent_at)).where(
+            Message.direction == "out", Message.state == MessageState.SENT
+        )
+    )
+    stamp = runtime.get("digest_sent_at")
+    candidates = [t for t in (last_message, datetime.fromisoformat(stamp) if stamp else None) if t]
+    return max(candidates) if candidates else None
+
+
+def note_transport_failure(
+    session: Session, runtime: dict[str, Any], exc: Exception, now: datetime
+) -> None:
+    failures = int(runtime.get("mail_failures", 0)) + 1
+    wait = (5, 15, 60)[min(failures, 3) - 1]
+    settings.update(
+        session,
+        "runtime",
+        mail_error=str(exc),
+        mail_failures=failures,
+        mail_backoff_until=(now + timedelta(minutes=wait)).isoformat(),
+    )
+
+
 def send_due(
     session: Session, now: datetime | None = None, transport: Transport | None = None
 ) -> int:
@@ -255,19 +300,8 @@ def send_due(
         .values(state=MessageState.QUEUED)
     )
 
-    day_ago = now - timedelta(hours=24)
-    sent_today = session.scalar(
-        select(func.count(Message.id)).where(
-            Message.direction == "out",
-            Message.state == MessageState.SENT,
-            Message.sent_at > day_ago,
-        )
-    )
-    last_sent = session.scalar(
-        select(func.max(Message.sent_at)).where(
-            Message.direction == "out", Message.state == MessageState.SENT
-        )
-    )
+    sent_today = sends_in_last_day(session, runtime, now)
+    last_sent = last_send(session, runtime)
     interval = int(policy["min_interval_seconds"])
     per_tick = 1 if interval > 0 else 20
     sent = 0
@@ -332,15 +366,7 @@ def send_due(
                 log(
                     request, "send_failed", f"Gave up after {message.attempts} attempts: {exc}", now
                 )
-            failures = int(runtime.get("mail_failures", 0)) + 1
-            wait = (5, 15, 60)[min(failures, 3) - 1]
-            settings.update(
-                session,
-                "runtime",
-                mail_error=str(exc),
-                mail_failures=failures,
-                mail_backoff_until=(now + timedelta(minutes=wait)).isoformat(),
-            )
+            note_transport_failure(session, runtime, exc, now)
             session.commit()
             break
         record_sent(session, message, now)
@@ -649,7 +675,7 @@ def tick(
     poll: Any = None,
 ) -> dict[str, int]:
     """Do everything that is due. Safe to call at any time."""
-    summary = {"received": 0, "follow_ups": 0, "recurring": 0, "sent": 0}
+    summary = {"received": 0, "follow_ups": 0, "recurring": 0, "sent": 0, "digest": 0}
     if not _tick_lock.acquire(blocking=False):
         return summary  # another tick is already running in this process
     try:
@@ -688,6 +714,9 @@ def _tick(
     summary["recurring"] = schedule_recurrence(session, now)
     session.commit()
     if not demo:
+        from . import digest
+
+        summary["digest"] = digest.send_digest(session, now, transport)
         summary["sent"] = send_due(session, now, transport)
     settings.update(session, "runtime", last_tick=now.isoformat())
     session.commit()

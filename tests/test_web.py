@@ -217,3 +217,27 @@ def test_unknown_pages_get_the_styled_error_page(signed_in):
     assert response.status_code == 404
     assert "There is no page at this address" in response.text and "Invisibilia" in response.text
     assert signed_in.get("/requests/99999").status_code == 404
+
+
+def test_digest_settings_are_saved_and_checked(signed_in):
+    signed_in.get("/settings")
+    form = {
+        "approval": "review",
+        "daily_limit": "40",
+        "min_interval_seconds": "60",
+        "max_follow_ups": "2",
+        "follow_up_grace_days": "14",
+        "recurrence_days": "90",
+        "digest": "weekly",
+        "dashboard_url": " https://invisibilia.home.example ",
+    }
+    page = signed_in.post("/settings/policy", form)
+    assert "Sending rules saved" in page.text
+    assert '<option value="weekly" selected>' in page.text
+    assert 'value="https://invisibilia.home.example"' in page.text
+
+    page = signed_in.post(
+        "/settings/policy", {**form, "digest": "hourly", "dashboard_url": "javascript:alert(1)"}
+    )
+    assert '<option value="off" selected>' in page.text
+    assert "javascript:" not in page.text

@@ -153,6 +153,8 @@ def run_now(request: Request, db: Session = Depends(get_db), next: str = Form("/
         parts.append(
             f"started {summary['recurring']} repeat request{'s' if summary['recurring'] != 1 else ''}"
         )
+    if summary["digest"]:
+        parts.append("sent your digest")
     if runtime.get("mail_error"):
         flash(request, "Sending failed: " + runtime["mail_error"], "bad")
     elif runtime.get("inbox_error"):

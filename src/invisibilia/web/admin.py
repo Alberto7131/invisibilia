@@ -471,7 +471,12 @@ def settings_policy(
     follow_up_grace_days: int = Form(14),
     recurrence_enabled: str = Form(""),
     recurrence_days: int = Form(90),
+    digest: str = Form("off"),
+    dashboard_url: str = Form(""),
 ):
+    dashboard_url = dashboard_url.strip()
+    if not dashboard_url.startswith(("http://", "https://")) or len(dashboard_url) > 300:
+        dashboard_url = ""
     settings.update(
         db,
         "policy",
@@ -482,6 +487,8 @@ def settings_policy(
         follow_up_grace_days=min(max(follow_up_grace_days, 3), 90),
         recurrence_enabled=bool(recurrence_enabled),
         recurrence_days=min(max(recurrence_days, 30), 730),
+        digest=digest if digest in ("daily", "weekly") else "off",
+        dashboard_url=dashboard_url,
     )
     db.commit()
     flash(request, "Sending rules saved.")

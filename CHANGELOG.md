@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
+- Optional daily or weekly digest email, sent from your own mailbox to your own address, when
+  requests need you (Settings, Sending rules). It lists broker names and statuses only, is
+  never sent in demo mode, and counts towards the daily sending limit.
 - `invisibilia demo` now prints the full command to start the demo, including `--data-dir`.
 
 ## 0.1.0
