@@ -428,7 +428,14 @@ def settings_mail(
     }
     settings.put(db, "mail", mail)
     settings.update(
-        db, "runtime", mail_error="", mail_failures=0, mail_backoff_until="", inbox_error=""
+        db,
+        "runtime",
+        mail_error="",
+        mail_failures=0,
+        mail_backoff_until="",
+        inbox_error="",
+        digest_refused_at="",
+        digest_error="",
     )
     db.commit()
     if action != "test":
@@ -490,6 +497,8 @@ def settings_policy(
         digest=digest if digest in ("daily", "weekly") else "off",
         dashboard_url=dashboard_url,
     )
+    if digest not in ("daily", "weekly"):
+        settings.update(db, "runtime", digest_refused_at="", digest_error="")
     db.commit()
     flash(request, "Sending rules saved.")
     return redirect("/settings#rules")

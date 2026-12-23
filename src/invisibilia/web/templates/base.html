@@ -62,6 +62,9 @@
     {% if runtime.mail_error %}
     <div class="banner tone-bad">Sending is failing: {{ runtime.mail_error }} <a href="/settings#mail">Check mail settings</a></div>
     {% endif %}
+    {% if runtime.digest_error %}
+    <div class="banner tone-bad">The digest was refused for your own address: {{ runtime.digest_error }} <a href="/settings#mail">Check mail settings</a></div>
+    {% endif %}
     {% if runtime.inbox_error %}
     <div class="banner tone-bad">Replies cannot be read: {{ runtime.inbox_error }} <a href="/settings#mail">Check mail settings</a></div>
     {% endif %}

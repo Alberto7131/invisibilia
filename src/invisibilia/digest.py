@@ -177,6 +177,9 @@ def send_digest(session: Session, now: datetime, transport: Transport | None = N
     sent_at = stamp(runtime.get("digest_sent_at"))
     if sent_at is not None and now - sent_at < period - SLACK:
         return 0
+    refused_at = stamp(runtime.get("digest_refused_at"))
+    if refused_at is not None and now - refused_at < period - SLACK:
+        return 0
     drafts = draft_request_ids(session)
     requests = needing_attention(session, drafts)
     if not requests:
@@ -219,7 +222,17 @@ def send_digest(session: Session, now: datetime, transport: Transport | None = N
     session.commit()
     try:
         (transport or SmtpTransport(mail)).send(outgoing)
-    except (TransportError, RecipientRejected) as exc:
+    except RecipientRejected as exc:
+        settings.update(
+            session,
+            "runtime",
+            digest_claimed_at="",
+            digest_refused_at=now.isoformat(),
+            digest_error=str(exc),
+        )
+        session.commit()
+        return 0
+    except TransportError as exc:
         settings.update(session, "runtime", digest_claimed_at="")
         note_transport_failure(session, settings.get(session, "runtime"), exc, now)
         session.commit()
@@ -230,6 +243,8 @@ def send_digest(session: Session, now: datetime, transport: Transport | None = N
         digest_sent_at=now.isoformat(),
         digest_seen_event_id=watermark,
         digest_claimed_at="",
+        digest_refused_at="",
+        digest_error="",
         mail_error="",
         mail_failures=0,
         mail_backoff_until="",

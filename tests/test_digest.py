@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from conftest import NOW, reply
 from invisibilia import digest, engine, settings
-from invisibilia.mailer import TransportError
+from invisibilia.mailer import RecipientRejected, TransportError
 from invisibilia.models import RequestStatus as S
 
 VERIFY = "To proceed, please verify your identity by replying with your state of residence."
@@ -174,6 +174,51 @@ def test_a_failed_send_backs_off_and_retries(session, world, transport):
     assert engine.tick(session, NOW + timedelta(minutes=1), transport)["digest"] == 0
     assert engine.tick(session, NOW + timedelta(minutes=6), transport)["digest"] == 1
     assert settings.get(session, "runtime")["mail_error"] == ""
+
+
+def refuse_own_address(monkeypatch):
+    attempts, delivered = [], []
+
+    class OwnAddressRefused:
+        def __init__(self, mail):
+            self.own_address = mail["from_email"]
+
+        def send(self, email):
+            if email["To"] == self.own_address:
+                attempts.append(email)
+                raise RecipientRejected("550 no such user")
+            delivered.append(email)
+
+    monkeypatch.setattr(engine, "SmtpTransport", OwnAddressRefused)
+    monkeypatch.setattr(digest, "SmtpTransport", OwnAddressRefused)
+    return attempts, delivered
+
+
+def test_a_refused_own_address_does_not_hold_up_broker_emails(session, world, monkeypatch):
+    attempts, delivered = refuse_own_address(monkeypatch)
+    settings.update(session, "policy", digest="daily", min_interval_seconds=60)
+    profile = drafted(session, world)
+    engine.approve_messages(session, [r.messages[0].id for r in profile.requests[:2]], NOW)
+    for minute in range(0, 3 * 24 * 60, 5):
+        engine.tick(session, NOW + timedelta(minutes=minute))
+    assert len(delivered) == 2
+    assert len(attempts) == 4
+    runtime = settings.get(session, "runtime")
+    assert not runtime.get("mail_backoff_until") and not runtime["mail_error"]
+    assert runtime["digest_error"] == "550 no such user"
+    assert runtime["digest_claimed_at"] == runtime["digest_sent_at"] == ""
+
+
+def test_an_accepted_digest_clears_the_refusal(session, world, transport):
+    settings.update(session, "policy", digest="daily")
+    drafted(session, world)
+    transport.fail_with = RecipientRejected("550 no such user")
+    assert engine.tick(session, NOW, transport)["digest"] == 0
+    transport.fail_with = None
+    assert engine.tick(session, NOW + timedelta(hours=22), transport)["digest"] == 0
+    assert engine.tick(session, NOW + timedelta(hours=23), transport)["digest"] == 1
+    runtime = settings.get(session, "runtime")
+    assert runtime["digest_refused_at"] == runtime["digest_error"] == ""
 
 
 def test_never_sent_in_demo_mode(session, world, transport):

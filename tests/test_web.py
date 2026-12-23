@@ -8,6 +8,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+from invisibilia import settings
 from invisibilia.config import Config
 from invisibilia.web.app import create_app
 
@@ -241,3 +242,30 @@ def test_digest_settings_are_saved_and_checked(signed_in):
     )
     assert '<option value="off" selected>' in page.text
     assert "javascript:" not in page.text
+
+
+@pytest.mark.parametrize(
+    ("url", "form"),
+    [
+        ("/settings/mail", {"from_email": "alex@example.org"}),
+        ("/settings/policy", {"digest": "off"}),
+    ],
+)
+def test_a_refused_digest_is_shown_until_it_is_dealt_with(signed_in, url, form):
+    with signed_in.client.app.state.session_factory() as db:
+        settings.update(
+            db,
+            "runtime",
+            digest_refused_at="2026-03-01T09:00:00",
+            digest_error="550 no such user",
+        )
+        db.commit()
+    assert "The digest was refused for your own address: 550 no such user" in (
+        signed_in.get("/settings").text
+    )
+    signed_in.post("/settings/policy", {"digest": "daily"})
+    assert "The digest was refused" in signed_in.get("/settings").text
+    signed_in.post(url, form)
+    assert "The digest was refused" not in signed_in.get("/settings").text
+    with signed_in.client.app.state.session_factory() as db:
+        assert settings.get(db, "runtime")["digest_refused_at"] == ""

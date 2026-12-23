@@ -50,6 +50,8 @@ approval. It lists counts and broker names with their status, and nothing from y
   changed come back at most once a week, so an unanswered request does not fill your inbox.
 - It counts towards the daily limit and the minimum gap, and waits while sending is backing
   off. It goes before the broker queue, so a long queue cannot hold it back for days.
+- If the mail server refuses your own address, the dashboard says so and the digest waits for
+  the next period, or until you save the mail settings. Emails to brokers keep going out.
 - When it is due is measured from the last digest, not by the clock, because Invisibilia has
   no time zone setting.
 - It is claimed before sending and marked as sent afterwards. If Invisibilia stops in

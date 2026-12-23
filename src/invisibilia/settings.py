@@ -45,6 +45,8 @@ DEFAULTS: dict[str, dict[str, Any]] = {
         "last_inbox_check": "",
         "digest_sent_at": "",
         "digest_claimed_at": "",
+        "digest_refused_at": "",
+        "digest_error": "",
     },
     "demo": {"enabled": False},
     "registry": {},
