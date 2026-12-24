@@ -6,10 +6,24 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.2.0
+
 - Optional daily or weekly digest email, sent from your own mailbox to your own address, when
   requests need you (Settings, Sending rules). It lists broker names and statuses only, is
   never sent in demo mode, and counts towards the daily sending limit.
+  By [murtazox04](https://github.com/murtazox04) in [#34](https://github.com/ElarizT/invisibilia/pull/34).
 - `invisibilia demo` now prints the full command to start the demo, including `--data-dir`.
+- The README installs from PyPI and shows a one-command Docker demo, and the contributor guide
+  explains how a first pull request goes.
+
+Behind the scenes:
+
+- Tests for demo mode and the command line, by [mahdi-taghi](https://github.com/mahdi-taghi) in
+  [#30](https://github.com/ElarizT/invisibilia/pull/30) and [#31](https://github.com/ElarizT/invisibilia/pull/31).
+- A minimum test coverage in CI, by [KristofersJurevics](https://github.com/KristofersJurevics) in
+  [#32](https://github.com/ElarizT/invisibilia/pull/32).
 
 ## 0.1.0
 
