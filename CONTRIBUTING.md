@@ -112,7 +112,8 @@ directories upgrade in place.
 
 ## Releasing (maintainers)
 
-1. Set `version` in `pyproject.toml` and move the "Unreleased" changelog entries under it.
+1. Set the version in `pyproject.toml` and `src/invisibilia/__init__.py`, and move
+   the "Unreleased" changelog entries under it.
 2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
 3. The release workflow tests, builds, publishes the Docker image to
    `ghcr.io/elarizt/invisibilia` and the package to PyPI, and creates the GitHub release.
