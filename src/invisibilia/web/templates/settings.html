@@ -66,6 +66,15 @@
     </div>
     <label class="choice"><input type="checkbox" name="recurrence_enabled" value="1"{% if policy.recurrence_enabled %} checked{% endif %}><span><strong>Ask again periodically</strong><br><small>Brokers buy fresh data all the time. A resolved request is repeated after the number of days below.</small></span></label>
     <label class="field narrow"><span>Repeat after (days)</span><input type="number" name="recurrence_days" value="{{ policy.recurrence_days }}" min="30" max="730"></label>
+    <label class="field narrow"><span>Digest email to yourself</span>
+      <select name="digest">
+        <option value="off"{% if policy.digest == 'off' %} selected{% endif %}>Off</option>
+        <option value="daily"{% if policy.digest == 'daily' %} selected{% endif %}>Daily</option>
+        <option value="weekly"{% if policy.digest == 'weekly' %} selected{% endif %}>Weekly</option>
+      </select>
+      <small>Sent from your mailbox to your own address, only when something needs you. It lists broker names and statuses, nothing about you, and counts towards the daily limit.</small></label>
+    <label class="field"><span>Dashboard address for the digest (optional)</span><input type="url" name="dashboard_url" value="{{ policy.dashboard_url }}" placeholder="https://invisibilia.home.example" maxlength="300">
+      <small>Leave empty if Invisibilia only runs on this computer. Never put a password or login token here.</small></label>
     <div><button class="btn primary" type="submit">Save rules</button></div>
   </form>
 </section>

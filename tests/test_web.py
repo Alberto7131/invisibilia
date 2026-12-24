@@ -8,6 +8,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+from invisibilia import settings
 from invisibilia.config import Config
 from invisibilia.web.app import create_app
 
@@ -217,3 +218,54 @@ def test_unknown_pages_get_the_styled_error_page(signed_in):
     assert response.status_code == 404
     assert "There is no page at this address" in response.text and "Invisibilia" in response.text
     assert signed_in.get("/requests/99999").status_code == 404
+
+
+def test_digest_settings_are_saved_and_checked(signed_in):
+    signed_in.get("/settings")
+    form = {
+        "approval": "review",
+        "daily_limit": "40",
+        "min_interval_seconds": "60",
+        "max_follow_ups": "2",
+        "follow_up_grace_days": "14",
+        "recurrence_days": "90",
+        "digest": "weekly",
+        "dashboard_url": " https://invisibilia.home.example ",
+    }
+    page = signed_in.post("/settings/policy", form)
+    assert "Sending rules saved" in page.text
+    assert '<option value="weekly" selected>' in page.text
+    assert 'value="https://invisibilia.home.example"' in page.text
+
+    page = signed_in.post(
+        "/settings/policy", {**form, "digest": "hourly", "dashboard_url": "javascript:alert(1)"}
+    )
+    assert '<option value="off" selected>' in page.text
+    assert "javascript:" not in page.text
+
+
+@pytest.mark.parametrize(
+    ("url", "form"),
+    [
+        ("/settings/mail", {"from_email": "alex@example.org"}),
+        ("/settings/policy", {"digest": "off"}),
+    ],
+)
+def test_a_refused_digest_is_shown_until_it_is_dealt_with(signed_in, url, form):
+    with signed_in.client.app.state.session_factory() as db:
+        settings.update(
+            db,
+            "runtime",
+            digest_refused_at="2026-03-01T09:00:00",
+            digest_error="550 no such user",
+        )
+        db.commit()
+    assert "The digest was refused for your own address: 550 no such user" in (
+        signed_in.get("/settings").text
+    )
+    signed_in.post("/settings/policy", {"digest": "daily"})
+    assert "The digest was refused" in signed_in.get("/settings").text
+    signed_in.post(url, form)
+    assert "The digest was refused" not in signed_in.get("/settings").text
+    with signed_in.client.app.state.session_factory() as db:
+        assert settings.get(db, "runtime")["digest_refused_at"] == ""

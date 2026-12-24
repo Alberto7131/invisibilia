@@ -22,13 +22,14 @@ request waits in the Outbox. In "send without asking" mode they are queued direc
 
 ## The loop
 
-Every 30 seconds a background task (`engine.tick`) does four things, each of which looks at
+Every 30 seconds a background task (`engine.tick`) does five things, each of which looks at
 the database and acts only on what is due:
 
 1. **Read the inbox** (at most every five minutes, if IMAP is on).
 2. **Write reminders** for requests whose deadline has passed.
 3. **Start repeat requests** for resolved requests older than the repeat period.
-4. **Send** approved emails, within the daily limit and the minimum gap between sends.
+4. **Send the digest**, if it is turned on and due (see below).
+5. **Send** approved emails, within the daily limit and the minimum gap between sends.
 
 `invisibilia tick` runs the same thing once, for people who prefer cron. Use one or the
 other: set `INVISIBILIA_SCHEDULER=0` if you schedule `tick` yourself.
@@ -37,6 +38,26 @@ Each email is claimed in the database before it is handed to the mail server, so
 scheduler, the "Check now" button and a cron job can never send the same email twice. If
 the mail server cannot be reached, sending backs off (5, 15, then 60 minutes) and the
 dashboard shows the error.
+
+## The digest
+
+The digest is off by default. Set to daily or weekly, it is one email from your mailbox to
+your own address, sent only when a request needs you: it needs your action, was refused,
+bounced or got no response, has a reply worth checking, or has an email waiting for your
+approval. It lists counts and broker names with their status, and nothing from your profile.
+
+- It goes out only when something new needs you since the last digest. Requests that have not
+  changed come back at most once a week, so an unanswered request does not fill your inbox.
+- It counts towards the daily limit and the minimum gap, and waits while sending is backing
+  off. It goes before the broker queue, so a long queue cannot hold it back for days.
+- If the mail server refuses your own address, the dashboard says so and the digest waits for
+  the next period, or until you save the mail settings. Emails to brokers keep going out.
+- When it is due is measured from the last digest, not by the clock, because Invisibilia has
+  no time zone setting.
+- It is claimed before sending and marked as sent afterwards. If Invisibilia stops in
+  between, the digest counts as sent: missing one reminder is better than getting it twice.
+- The optional dashboard address is printed as given. Leave it empty when Invisibilia only
+  listens on `localhost`.
 
 ## Deadlines
 
